@@ -5,7 +5,8 @@ export const ALLOWED_TOOLS = Object.freeze([
   "helpdesk_get_ticket", "helpdesk_reply", "helpdesk_set_status", "payments_get", "payments_refund",
 ]);
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const FINAL_CODES = new Set(["exceeds_remaining", "ticket_merged", "not_found", "order_not_found", "ticket_not_found"]);
+const sleep =(ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Calls fn up to `attempts` times with short fixed delays; same call (same facts) each time. */
 export async function withRetry(fn, { attempts = 3, delaysMs = [50, 100] } = {}) {
@@ -13,6 +14,7 @@ export async function withRetry(fn, { attempts = 3, delaysMs = [50, 100] } = {})
   for (let i = 0; i < attempts; i++) {
     try { return await fn(i); } catch (e) {
       last = e;
+      if (e && FINAL_CODES.has(e.code)) throw e; // definite answers are not retried
       if (i < attempts - 1) await sleep(delaysMs[Math.min(i, delaysMs.length - 1)] ?? 0);
     }
   }

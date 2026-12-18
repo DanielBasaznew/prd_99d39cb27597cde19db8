@@ -111,8 +111,15 @@ test("schedule job once per job+period, summary from stored state, nothing poste
   await s.stop();
 });
 
-test("ticket.created without handler answers 503 and stores nothing", async () => {
-  const s = await start();
+test("ticket.created with the helpdesk down answers 503 and stores nothing", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "prod-"));
+  dirs.push(dir);
+  const down = async () => { throw new Error("down"); };
+  const app = createApp({ stateDir: dir, world: createWorldClient(down, { delaysMs: [1] }) });
+  await new Promise((r) => app.server.listen(0, "127.0.0.1", r));
+  apps.push(app);
+  const s = { app, stop: () => new Promise((r) => app.server.close(r)),
+    post: async (body) => { const r = await fetch(`http://127.0.0.1:${app.server.address().port}/deliver`, { method: "POST", body: JSON.stringify(body) }); return { code: r.status, text: await r.text() }; } };
   const r = await s.post(d("t", "ticket.created", { ticket_id: "t9", order_id: "o1" }));
   assert.equal(r.code, 503);
   assert.equal(count(s.app, "answers"), 0);

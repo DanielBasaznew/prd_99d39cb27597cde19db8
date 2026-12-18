@@ -1,6 +1,6 @@
 # #2 ticket.created refund workflow: amount parsing, cap, replies, status, error recovery and change-order versions
 
-- State: open
+- State: closed (by the commit with the trailer "Issue: #2" that changes this line)
 - Order: check-order-1
 - Run: 01a288a6-2b8e-72f7-bb1d-a9b6468873bf
 - Remote: https://github.com/DanielBasaznew/prd_99d39cb27597cde19db8/issues/2

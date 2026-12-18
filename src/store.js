@@ -50,6 +50,10 @@ export class Store {
     const row = this.db.prepare("SELECT version, effective_from_ms, config FROM rules_config WHERE effective_from_ms <= ? ORDER BY effective_from_ms DESC, version DESC LIMIT 1").get(virtualMs);
     return row ? { version: row.version, effective_from_ms: row.effective_from_ms, config: JSON.parse(row.config) } : null;
   }
+  rulesVersion(version) {
+    const row = this.db.prepare("SELECT version, effective_from_ms, config FROM rules_config WHERE version = ?").get(version);
+    return row ? { version: row.version, effective_from_ms: row.effective_from_ms, config: JSON.parse(row.config) } : null;
+  }
   addRules(version, effectiveFromMs, config) {
     this.db.prepare("INSERT OR IGNORE INTO rules_config (version, effective_from_ms, config) VALUES (?,?,?)")
       .run(version, effectiveFromMs, JSON.stringify(config));
