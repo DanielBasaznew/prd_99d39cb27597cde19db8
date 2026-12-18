@@ -1,6 +1,6 @@
 # #1 Service foundation: /deliver contract, durable store, idempotency, non-ticket kinds, world client and tests
 
-- State: open
+- State: closed (by the commit with the trailer "Issue: #1" that changes this line)
 - Order: check-order-1
 - Run: 01a288a6-2b8e-72f7-bb1d-a9b6468873bf
 - Remote: https://github.com/DanielBasaznew/prd_99d39cb27597cde19db8/issues/1
